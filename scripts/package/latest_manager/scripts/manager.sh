@@ -36,40 +36,63 @@ IS_RECREATE_SOFTLINK="n"
 INCREMENT="n"
 USE_SHARE_INFO="n"
 
+require_option_value() {
+    if [ "$#" -lt 2 ]; then
+        comm_log "ERROR" "Option $1 requires a value"
+        exit 1
+    fi
+    case "$2" in
+    --*|-[a-zA-Z]*)
+        comm_log "ERROR" "Option $1 requires a value, got option: $2"
+        exit 1
+        ;;
+    esac
+}
+
 while true
 do
     case "$1" in
     --version)
+        require_option_value "$@"
         VERSION="$2"
         shift 2
         ;;
     --version-dir)
+        require_option_value "$@"
         VERSION_DIR="$2"
         shift 2
         ;;
     --package)
+        require_option_value "$@"
         PACKAGE="$2"
         shift 2
         ;;
     --package-dir)
+        require_option_value "$@"
         shift 2
         ;;
     --serial)
+        require_option_value "$@"
         shift 2
         ;;
     --install-type)
+        require_option_value "$@"
         shift 2
         ;;
     --feature)
+        require_option_value "$@"
         shift 2
         ;;
     --chip)
+        require_option_value "$@"
         shift 2
         ;;
     --filelist)
+        require_option_value "$@"
         shift 2
         ;;
     --docker-root)
+        require_option_value "$@"
         DOCKER_ROOT="$2"
         shift 2
         ;;
