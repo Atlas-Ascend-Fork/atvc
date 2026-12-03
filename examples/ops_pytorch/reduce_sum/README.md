@@ -21,9 +21,11 @@ ReduceSum是对输入tensor的指定轴进行规约累加的计算并输出结�
 <tr><td rowspan="2" align="center">算子输入</td><td align="center">name</td><td align="center">shape</td><td align="center">data type</td><td align="center">format</td></tr>
 <tr><td align="center">x</td><td align="center">8 * 2048</td><td align="center">int32_t、float</td><td align="center">ND</td></tr>
  
-<tr><td rowspan="1" align="center">算子输出</td><td align="center">y</td><td align="center">8 * 2048</td><td align="center">int32_t、float</td><td align="center">ND</td></tr>
+<tr><td rowspan="1" align="center">算子输出</td><td align="center">y</td><td align="center">1 * 2048</td><td align="center">int32_t、float</td><td align="center">ND</td></tr>
 <tr><td rowspan="1" align="center">核函数名</td><td colspan="4" align="center">ReduceSumCustom</td></tr>
 </table>
+
+本样例在 [run_op.py](./run_op.py) 中沿第 0 轴求和。[PyTorch 入口](./pytorch_ascendc_extension.cpp) 将归约轴的长度设为 1，返回形状为 `(1, 2048)` 的张量。精度校验前，测试将该输出 reshape 为 CPU 参考结果的形状 `(2048,)`。
 
 ## 编译运行样例算子
 针对PyTorch算子，编译运行包含如下步骤：
