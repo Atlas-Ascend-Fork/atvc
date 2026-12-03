@@ -9,7 +9,7 @@
  */
 
 /*!
- * \file reduce_device.h
+ * \file reduce_kernel.h
  * \brief
  */
 

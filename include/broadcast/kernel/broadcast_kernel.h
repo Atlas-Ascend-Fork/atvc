@@ -9,7 +9,7 @@
  */
 
 /*!
- * \file broadcast_device.h
+ * \file broadcast_kernel.h
  * \brief
  */
 

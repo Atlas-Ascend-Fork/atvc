@@ -9,7 +9,7 @@
  */
 
 /*!
- * \file broadcast_util.h
+ * \file elewise_util.h
  * \brief broadcast util interface
  */
 

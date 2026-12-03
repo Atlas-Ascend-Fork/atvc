@@ -9,7 +9,7 @@
  */
 
 /*!
- * \file elewise_device.h
+ * \file elewise_kernel.h
  * \brief
  */
 
