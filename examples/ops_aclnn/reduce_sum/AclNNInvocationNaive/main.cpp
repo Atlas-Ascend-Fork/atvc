@@ -143,37 +143,50 @@ int main(int argc, char **argv)
     std::vector<float> goldenData(outputYShape[0] * outputYShape[1]);
  
     InitializeData(inputXHostData, outputYHostData, goldenData, inputXShape, outputYShape);
-    std::vector<void *> tensors = {inputX, outputY};
-    std::vector<void *> deviceAddrs = {inputXDeviceAddr, outputYDeviceAddr};
+    std::vector<void *> tensors;
+    std::vector<void *> deviceAddrs;
+    auto syncResources = [&]() {
+        tensors = {inputX, outputY};
+        deviceAddrs = {inputXDeviceAddr, outputYDeviceAddr};
+    };
     // Create inputX aclTensor
     ret = CreateAclTensor(inputXHostData, inputXShape, &inputXDeviceAddr, aclDataType::ACL_FLOAT, &inputX);
+    syncResources();
     CHECK_RET(ret == ACL_SUCCESS, DestroyResources(tensors, deviceAddrs, stream, deviceId); return 1);
     // Create outputY aclTensor
     ret = CreateAclTensor(outputYHostData, outputYShape, &outputYDeviceAddr, aclDataType::ACL_FLOAT, &outputY);
+    syncResources();
     CHECK_RET(ret == ACL_SUCCESS, DestroyResources(tensors, deviceAddrs, stream, deviceId); return 1);
     // Create dimOut aclIntArray
     std::vector<int64_t> dim{0};
     aclIntArray* dimOut = aclCreateIntArray(dim.data(), dim.size());
+    auto cleanupAll = [&](void *ws) {
+        if (dimOut != nullptr) {
+            aclDestroyIntArray(dimOut);
+            dimOut = nullptr;
+        }
+        DestroyResources(tensors, deviceAddrs, stream, deviceId, ws);
+    };
     // 3. Call the API of the custom operator library
     uint64_t workspaceSize = 0;
     aclOpExecutor *executor;
     // Calculate the workspace size and allocate memory for it
     ret = aclnnReduceSumCustomGetWorkspaceSize(inputX, dimOut, outputY, &workspaceSize, &executor);
     CHECK_RET(ret == ACL_SUCCESS, LOG_PRINT("aclnnReduceSumCustomGetWorkspaceSize failed. ERROR: %d\n", ret);
-              DestroyResources(tensors, deviceAddrs, stream, deviceId); return 1);   
+              cleanupAll(nullptr); return 1);
     void *workspaceAddr = nullptr;
     if (workspaceSize > 0U) {
         ret = aclrtMalloc(&workspaceAddr, workspaceSize, ACL_MEM_MALLOC_HUGE_FIRST);
-        CHECK_RET(ret == ACL_SUCCESS, DestroyResources(tensors, deviceAddrs, stream, deviceId, workspaceAddr); return 1);
+        CHECK_RET(ret == ACL_SUCCESS, cleanupAll(workspaceAddr); return 1);
     }
     // Execute the custom operator
     ret = aclnnReduceSumCustom(workspaceAddr, workspaceSize, executor, stream);
     CHECK_RET(ret == ACL_SUCCESS, LOG_PRINT("aclnnReduceSumCustom failed. ERROR: %d\n", ret);
-              DestroyResources(tensors, deviceAddrs, stream, deviceId, workspaceAddr); return 1);
+              cleanupAll(workspaceAddr); return 1);
 
     // 4. (Fixed code) Synchronize and wait for the task to complete
     ret = aclrtSynchronizeStream(stream);
-    CHECK_RET(ret == ACL_SUCCESS, DestroyResources(tensors, deviceAddrs, stream, deviceId, workspaceAddr); return 1);
+    CHECK_RET(ret == ACL_SUCCESS, cleanupAll(workspaceAddr); return 1);
 
     // 5. Get the output value, copy the result from device memory to host memory, need to modify according to the
     // interface of the API
@@ -182,10 +195,10 @@ int main(int argc, char **argv)
     ret = aclrtMemcpy(resultData.data(), resultData.size() * sizeof(resultData[0]), outputYDeviceAddr,
                       size * sizeof(float), ACL_MEMCPY_DEVICE_TO_HOST);
     CHECK_RET(ret == ACL_SUCCESS, LOG_PRINT("copy result from device to host failed. ERROR: %d\n", ret);
-              DestroyResources(tensors, deviceAddrs, stream, deviceId, workspaceAddr); return 1);
+              cleanupAll(workspaceAddr); return 1);
 
     // 6. Detroy resources, need to modify according to the interface of the API
-    DestroyResources(tensors, deviceAddrs, stream, deviceId, workspaceAddr);
+    cleanupAll(workspaceAddr);
 
     // print the output result
     if (!VerifyResults(goldenData, resultData)) {        

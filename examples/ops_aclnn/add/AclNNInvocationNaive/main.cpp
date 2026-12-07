@@ -147,16 +147,23 @@ int main(int argc, char **argv)
     std::vector<float> goldenData(shape[0] * shape[1]); 
 
     InitializeData(inputXHostData, inputYHostData, outputZHostData, goldenData, shape);
-    std::vector<void *> tensors = {inputX, inputY, outputZ};
-    std::vector<void *> deviceAddrs = {inputXDeviceAddr, inputYDeviceAddr, outputZDeviceAddr};
+    std::vector<void *> tensors;
+    std::vector<void *> deviceAddrs;
+    auto syncResources = [&]() {
+        tensors = {inputX, inputY, outputZ};
+        deviceAddrs = {inputXDeviceAddr, inputYDeviceAddr, outputZDeviceAddr};
+    };
     // Create inputX aclTensor
     ret = CreateAclTensor(inputXHostData, shape, &inputXDeviceAddr, aclDataType::ACL_FLOAT, &inputX);
+    syncResources();
     CHECK_RET(ret == ACL_SUCCESS, DestroyResources(tensors, deviceAddrs, stream, deviceId); return 1);
     // Create inputY aclTensor
     ret = CreateAclTensor(inputYHostData, shape, &inputYDeviceAddr, aclDataType::ACL_FLOAT, &inputY);
+    syncResources();
     CHECK_RET(ret == ACL_SUCCESS, DestroyResources(tensors, deviceAddrs, stream, deviceId); return 1);
     // Create outputZ aclTensor
     ret = CreateAclTensor(outputZHostData, shape, &outputZDeviceAddr, aclDataType::ACL_FLOAT, &outputZ);
+    syncResources();
     CHECK_RET(ret == ACL_SUCCESS, DestroyResources(tensors, deviceAddrs, stream, deviceId); return 1);
 
     // 3. Call the API of the custom operator library
