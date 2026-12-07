@@ -140,7 +140,6 @@ foreach(product_type ${PRODUCT_TYPE_LIST})
             set(PRELOAD "LD_PRELOAD=${LIBASAN_PATH}:${LIBSTDC_PATH}")
             add_custom_command(
                     TARGET atvc_${product_type}_ut POST_BUILD
-                    COMMAND
                     COMMAND bash -c "source ${ASCEND_DIR}/set_env.sh && \
         ${PRELOAD} ASAN_OPTIONS=detect_leaks=0 ./atvc_${product_type}_ut '--gtest_filter=AtvcPoolTestsuite.*' && \
         ${PRELOAD} ASAN_OPTIONS=detect_leaks=0 ./atvc_${product_type}_ut '--gtest_filter=-AtvcPoolTestsuite.*'"

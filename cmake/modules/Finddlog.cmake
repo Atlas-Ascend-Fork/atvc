@@ -88,7 +88,7 @@ if(dlog_FOUND)
   set(ATVC_INTERFACE_INCLUDE "${dlog_ATVC_INCLUDE_DIR}")
   string(FIND "${dlog_ATVC_INCLUDE_DIR}" "toolchain" IDX)
   if(NOT IDX EQUAL -1)
-    set(ATVC_INTERFACE_INCLUDE "${CV_INTERFACE_INCLUDE};${dlog_ATVC_INCLUDE_DIR}/..")
+    set(ATVC_INTERFACE_INCLUDE "${dlog_ATVC_INCLUDE_DIR};${dlog_ATVC_INCLUDE_DIR}/..")
   endif()
   add_library(dlog_headers INTERFACE IMPORTED)
   set_target_properties(dlog_headers PROPERTIES
