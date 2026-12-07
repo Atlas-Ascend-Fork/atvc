@@ -94,7 +94,7 @@ int main()
     // 生成输入数据
     InitializeData(eleNum, inputX, inputY, golden, conditionVal);
 
-    aclrtContext context;
+    aclrtContext context = nullptr;
     aclrtStream stream = nullptr;
     int32_t deviceId = 0;
     InitializeACL(context, stream, deviceId);
@@ -102,14 +102,15 @@ int main()
     ATVC::EleWiseParam param;
     if (!ATVC::Host::CalcEleWiseTiling<OP_TRAITS>(eleNum, param)) {
             printf("Elewise tiling error.\n");
+            CleanACL(stream, context, deviceId);
             return -1;
     };
     auto elementParamSize = sizeof(param);
 
-    uint8_t *zHost;
-    uint8_t *xDevice;
-    uint8_t *yDevice;
-    uint8_t *zDevice;
+    uint8_t *zHost = nullptr;
+    uint8_t *xDevice = nullptr;
+    uint8_t *yDevice = nullptr;
+    uint8_t *zDevice = nullptr;
 
     CHECK_ACL(aclrtMallocHost((void **)&zHost, outputByteSize));
     CHECK_ACL(aclrtMalloc((void **)&xDevice, inputByteSize, ACL_MEM_MALLOC_HUGE_FIRST));

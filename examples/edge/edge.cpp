@@ -144,7 +144,7 @@ int main()
     std::vector<float> golden(eleNum);
     InitializeData(totalLayout, inputX, golden);
 
-    aclrtContext context;
+    aclrtContext context = nullptr;
     aclrtStream stream = nullptr;
     int32_t deviceId = 0;
     InitializeACL(context, stream, deviceId);
@@ -152,13 +152,14 @@ int main()
     ATVC::PoolParam param;
     if (!ATVC::Host::CalcPoolTiling<PoolOpTraits>(totalLayout, Edge2C3ComputeFunc<PoolOpTraits>::TILE_LAYOUT, param)) {
         (void)printf("[ERROR]: Calculate Element wise tiling Failed.\n");
+        CleanACL(stream, context, deviceId);
         return -1;
     };
     auto elementParamSize = sizeof(param);
 
-    uint8_t *zHost;
-    uint8_t *xDevice;
-    uint8_t *zDevice;
+    uint8_t *zHost = nullptr;
+    uint8_t *xDevice = nullptr;
+    uint8_t *zDevice = nullptr;
 
     CHECK_ACL(aclrtMallocHost(reinterpret_cast<void **>(&zHost), outputByteSize));
     CHECK_ACL(aclrtMalloc(reinterpret_cast<void **>(&xDevice), inputByteSize, ACL_MEM_MALLOC_HUGE_FIRST));
