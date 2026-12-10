@@ -15,6 +15,21 @@ torch_location=$(python3 -c "import torch; print(torch.__path__[0])")
 torch_npu_location=$(python3 -c "import torch_npu; print(torch_npu.__path__[0])")
 python_include=$(python3 -c "import sysconfig; print(sysconfig.get_path('include'))")
 python_lib=$(python3 -c "import sysconfig; print(sysconfig.get_path('stdlib'))")
+
+pyarch_shim=""
+if grep -q "unknown multiarch location" "${python_include}/pyconfig.h" 2>/dev/null; then
+    pyarch_shim=$(mktemp /tmp/pyarch_shim.XXXXXX.h)
+    cat > "${pyarch_shim}" <<'PYEOF'
+#if defined(__linux__) && !defined(__aarch64__) && !defined(PYARCH_SHIM_DONE)
+#define PYARCH_SHIM_DONE
+#define __aarch64__ 1
+#define __AARCH64EL__ 1
+#include <Python.h>
+#undef __aarch64__
+#undef __AARCH64EL__
+#endif
+PYEOF
+fi
 lib_path=$(dirname "$python_lib")
 export LD_LIBRARY_PATH=${torch_npu_location}/lib/:$LD_LIBRARY_PATH
 export LD_LIBRARY_PATH=${torch_location}/lib/:$LD_LIBRARY_PATH
@@ -45,6 +60,7 @@ bisheng -x cce pytorch_ascendc_extension.cpp \
     -I${torch_location}/include   \
     -I${torch_location}/include/torch/csrc/api/include   \
     -I${python_include}   \
+    ${pyarch_shim:+-include ${pyarch_shim}}   \
     -I${atvc_path}   \
     -I${torch_npu_location}/include   \
     -L${torch_location}/lib   \
@@ -65,3 +81,6 @@ fi
 
 rm -rf *.json
 rm -rf libascendc_pytorch.so
+if [ -n "$pyarch_shim" ]; then
+    rm -f "$pyarch_shim"
+fi
