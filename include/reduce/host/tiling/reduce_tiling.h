@@ -66,7 +66,12 @@ public:
         // EliminateOne/MergeAxis assume ascending axis indices; sort the normalized axes so
         // that the same axis set produces identical tiling regardless of input order.
         std::sort(opInput_.reduceDim.begin(), opInput_.reduceDim.end());
-        std::vector<uint64_t> newShape(ATVC::MAX_DIM, 1);
+        if (std::adjacent_find(opInput_.reduceDim.begin(), opInput_.reduceDim.end()) != opInput_.reduceDim.end()) {
+            printf("[ERROR]: [ATVC][Reduce] Duplicate reduce axis is not allowed.\n");
+            return -1;
+        }
+        std::vector<uint64_t> newShape(
+            std::max<size_t>(static_cast<size_t>(ATVC::MAX_DIM), opInput_.reduceShape.size() + 1), 1);
         int32_t newShapeSize = 0;
         EliminateOne(opInput_.reduceShape, opInput_.reduceDim, newShape, newShapeSize);
         MergeAxis(opInput_.reduceDim, newShape, newShapeSize);
