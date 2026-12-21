@@ -6,11 +6,6 @@ on:
       image_version:
         required: true
         type: string
-      ge_st_rt2:
-        required: false
-        type: string
-        default: ''
-
 jobs:
   JOB_ut:
     name: UT
@@ -53,8 +48,8 @@ jobs:
         run: |
           export WORKSPACE=${{ steps.process_checkout.outputs.path }}
           cd ${{ steps.process_checkout.outputs.path }}
-          export GE_ST_RT2=${{ inputs.ge_st_rt2 }}
           export GIT_TARGET_BRANCH=${{ env.TARGET_BRANCH }}
+          export repo_name=${{ env.repo_name }}
           bash ut.sh
       -
         name: upload

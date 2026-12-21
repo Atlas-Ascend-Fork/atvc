@@ -67,7 +67,6 @@ LOG_HEAD "package_name: ${package_name}"
 LOG_HEAD "task_name: ${task_name}"
 LOG_HEAD "WORKSPACE: ${WORKSPACE}"
 LOG_HEAD "GIT_TARGET_BRANCH: ${GIT_TARGET_BRANCH}"
-LOG_HEAD "ge_st_rt2: ${ge_st_rt2}"
 
 ASCEND_3RD_LIB_PATH="/home/jenkins/opensource"
 

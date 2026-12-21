@@ -9,10 +9,6 @@ on:
       image_version:
         required: true
         type: string
-      ge_st_rt2:
-        required: false
-        type: string
-        default: ''
       arch:
         required: false
         type: string
@@ -21,10 +17,6 @@ on:
         required: false
         type: string
         default: ''
-      spec:
-        required: false
-        type: string
-        default: 'xlarge'
 
 jobs:
   JOB_compile:
@@ -68,7 +60,7 @@ jobs:
             export WORKSPACE=${{ steps.process_checkout.outputs.path }}
             cd ${{ steps.process_checkout.outputs.path }}
             export task_name=${{ inputs.task_name }}
-            export GE_ST_RT2=${{ inputs.ge_st_rt2 }}
+            export package_name=${{ inputs.package_name }}
             export GIT_TARGET_BRANCH=${{ env.TARGET_BRANCH }}
             export OS_TYPE=${{ inputs.arch == 'arm64' && 'aarch64' || 'x86_64' }}
             BuildAccelerate bash compile.sh
@@ -104,6 +96,6 @@ jobs:
     runs-on:
       - self-hosted
       - arch=${{ inputs.arch }}
-      - spec=${{ inputs.spec }}
+      - spec=xlarge
     container:
       image: swr.cn-north-4.myhuaweicloud.com/ci_cann/${{ inputs.image_version }}
