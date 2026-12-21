@@ -296,7 +296,7 @@ private:
         const ReduceARParam& param)
     {
         if (param.repStride > UB_ALIGN_255) {
-            for (uint16_t i = 0; i < param.dimMax; i += param.loopRNum) {
+            for (uint16_t i = 0; i < param.dimMax; i += param.dimR) {
                 AscendC::Add(srcTensor[i], srcTensor[i], srcTensor[i + param.loopRNum], param.loopRNum);
             }
         } else {
