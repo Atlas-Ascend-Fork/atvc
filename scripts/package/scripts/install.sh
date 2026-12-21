@@ -129,7 +129,14 @@ ver_check() {
                 log "WARNING" "Check version does not matched, do you want to continue? [y/n]"
                 while true
                 do
-                    read yn
+                    # Non-interactive stdin (CI/container/dev-null) returns EOF
+                    # immediately; without this guard the loop would reprint the
+                    # error forever instead of failing. A short read can still
+                    # deliver a value without a trailing newline, so only treat
+                    # it as EOF when nothing was read.
+                    if ! read -r yn && [ -z "$yn" ]; then
+                        abort_on_eof
+                    fi
                     if [ "$yn" = "n" ]; then
                         log "INFO" "stop installation!"
                         exit_install_log 0
@@ -237,6 +244,12 @@ exit_uninstall_log() {
     new_echo "INFO" "End time:${cur_date}"
     log "INFO" "End time:${cur_date}"
     exit "$1"
+}
+
+# stdin EOF（CI/容器/< /dev/null）时统一记录错误并退出，避免 read 失败后死循环
+abort_on_eof() {
+    log "ERROR" "ERR_NO:0x0002;ERR_DES:EOF reached while waiting for input (non-interactive stdin); aborting installation."
+    exit_install_log 1
 }
 
 # 安全日志
@@ -374,7 +387,12 @@ is_valid_path() {
                     log "WARNING" "You are going to put run-files on a unsecure install-path, do you want to continue? [y/n]"
                     while true
                     do
-                        read yn
+                        # Same EOF guard as the version prompt above: fail fast
+                        # instead of spinning on an empty stdin; a value read
+                        # without a trailing newline is not EOF.
+                        if ! read -r yn && [ -z "$yn" ]; then
+                            abort_on_eof
+                        fi
                         if [ "$yn" = "n" ]; then
                             exit 1
                         elif [ "$yn" = "y" ]; then
@@ -1289,7 +1307,12 @@ if [ "x$version_installed" != "x" -a "$version_installed" != "none" ] || [ -f "$
             log "INFO" "Atvc package has been installed on the path ${pkg_install_path}, the version is ${version_installed}, and the version of this package is ${version_of_package}, do you want to continue? [y/n]"
             while true
             do
-                read yn
+                # stdin EOF（CI/容器/< /dev/null）下 read 立即失败，
+                # 不加保护会在 else 分支无限重打错误提示；
+                # 无换行结尾但已读到内容时不算 EOF。
+                if ! read -r yn && [ -z "$yn" ]; then
+                    abort_on_eof
+                fi
                 if test "$yn" = n; then
                     log "INFO" "stop installation!"
                     exit_install_log 0
