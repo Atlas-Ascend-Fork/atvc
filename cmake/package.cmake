@@ -47,8 +47,6 @@ set(SCRIPTS_FILES
   ${CMAKE_SOURCE_DIR}/scripts/package/common/sh/check_version_required.awk
   ${CMAKE_SOURCE_DIR}/scripts/package/common/sh/common_func.inc
   ${CMAKE_SOURCE_DIR}/scripts/package/common/sh/common_interface.bash
-  ${CMAKE_SOURCE_DIR}/scripts/package/common/sh/common_interface.csh
-  ${CMAKE_SOURCE_DIR}/scripts/package/common/sh/common_interface.fish
   ${CMAKE_SOURCE_DIR}/scripts/package/common/sh/version_compatiable.inc
   ${CMAKE_SOURCE_DIR}/scripts/package/common/py/merge_binary_info_config.py
 )
@@ -58,11 +56,7 @@ install(FILES ${SCRIPTS_FILES}
 
 set(BIN_FILES
   ${CMAKE_SOURCE_DIR}/scripts/package/scripts/prereq_check.bash
-  ${CMAKE_SOURCE_DIR}/scripts/package/scripts/prereq_check.csh
-  ${CMAKE_SOURCE_DIR}/scripts/package/scripts/prereq_check.fish
   ${CMAKE_SOURCE_DIR}/scripts/package/scripts/setenv.bash
-  ${CMAKE_SOURCE_DIR}/scripts/package/scripts/setenv.csh
-  ${CMAKE_SOURCE_DIR}/scripts/package/scripts/setenv.fish
 )
 
 install(FILES ${BIN_FILES}
