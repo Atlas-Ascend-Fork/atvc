@@ -86,6 +86,17 @@ inline int32_t IsAxesValid(const std::vector<int64_t> &shape, const std::vector<
             return -1;
         };
     }
+    // 拒绝重复归约轴（MakeWrapDim 归一化后重复轴会导致 EliminateOne 只减第一个副本、
+    // 第二个副本残留并错误指向下一轴，静默归约未指定维度）
+    for (size_t i = 0; i < axesSize; i++) {
+        for (size_t j = i + 1; j < axesSize; j++) {
+            if (axes[i] == axes[j]) {
+                printf("[ERROR]: [ATVC][Reduce] Duplicate axis value(%ld) at index %zu and %zu.\n",
+                    axes[i], i, j);
+                return -1;
+            }
+        }
+    }
     return 0;
 }
 
