@@ -50,7 +50,7 @@ pip install pyyaml numpy expecttest hypothesis
   
     编写kernel侧函数，完成指定的运算。参考[add_custom_impl.h](./add_custom_impl.h)和[开发指南](../../../docs/02_developer_guide.md)完成核函数的实现。 
     
-  - 编写PyTorch入口函数，并通过`<<<>>>`调用核函数，参考[pytorch_ascendc_extension.cpp](./pytorch_ascendc_extension.cpp)
+  - 编写PyTorch入口函数，并通过`<<<>>>`调用核函数。以下展示`float32`输入的调用路径；整数分支见[pytorch_ascendc_extension.cpp](./pytorch_ascendc_extension.cpp)。
     ```cpp
     at::Tensor op_add_custom(const at::Tensor &x, const at::Tensor &y)
     {
@@ -65,7 +65,7 @@ pip install pyyaml numpy expecttest hypothesis
         }
         (void)ATVC::Host::CalcEleWiseTiling<AddOpTraitsFloat>(totalLength, param);
         // 使用<<<>>方式调用核函数完成指定的运算
-        AddCustom<AddOpTraitsInt><<<param.tilingData.blockNum, nullptr, stream>>>(
+        AddCustom<AddOpTraitsFloat><<<param.tilingData.blockNum, nullptr, stream>>>(
             (uint8_t *)(x.storage().data()), (uint8_t *)(y.storage().data()), (uint8_t *)(z.storage().data()), param);
         return z;
     }
