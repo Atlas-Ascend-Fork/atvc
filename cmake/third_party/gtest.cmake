@@ -89,6 +89,9 @@ else()
             INSTALL_COMMAND $(MAKE) install
             EXCLUDE_FROM_ALL TRUE
             )
+    set(GTEST_STATIC_LIBRARY ${GTEST_INSTALL_PATH}/lib/libgtest.a)
+    set(GMOCK_STATIC_LIBRARY ${GTEST_INSTALL_PATH}/lib/libgmock.a)
+    set(GTEST_MAIN_STATIC_LIBRARY ${GTEST_INSTALL_PATH}/lib/libgtest_main.a)
 endif()
 
 set(GTEST_INCLUDE ${GTEST_INSTALL_PATH}/include)
@@ -107,14 +110,14 @@ if (NOT EXISTS ${GTEST_INSTALL_PATH}/include)
 endif ()
 
 set_target_properties(gtest PROPERTIES
-        IMPORTED_LOCATION ${GTEST_INSTALL_PATH}/lib/libgtest.a
+        IMPORTED_LOCATION ${GTEST_STATIC_LIBRARY}
         INTERFACE_INCLUDE_DIRECTORIES ${GTEST_INSTALL_PATH}/include)
 
 set_target_properties(gmock PROPERTIES
-        IMPORTED_LOCATION ${GTEST_INSTALL_PATH}/lib/libgmock.a
+        IMPORTED_LOCATION ${GMOCK_STATIC_LIBRARY}
         INTERFACE_INCLUDE_DIRECTORIES ${GTEST_INSTALL_PATH}/include)
 
 set_target_properties(gtest_main PROPERTIES
-        IMPORTED_LOCATION ${GTEST_INSTALL_PATH}/lib/libgtest_main.a
+        IMPORTED_LOCATION ${GTEST_MAIN_STATIC_LIBRARY}
         INTERFACE_INCLUDE_DIRECTORIES ${GTEST_INSTALL_PATH}/include)
   
