@@ -79,14 +79,15 @@ else()
             TLS_VERIFY OFF
             DOWNLOAD_DIR ${CANN_3RD_PKG_PATH}
             CONFIGURE_COMMAND ${CMAKE_COMMAND}
+            -G${CMAKE_GENERATOR}
             -DCMAKE_CXX_FLAGS=${gtest_CXXFLAGS}
             -DCMAKE_C_FLAGS=${gtest_CFLAGS}
             -DCMAKE_INSTALL_PREFIX=${GTEST_INSTALL_PATH}
             -DCMAKE_INSTALL_LIBDIR=lib
             -DBUILD_SHARED_LIBS=OFF
             <SOURCE_DIR>
-            BUILD_COMMAND $(MAKE)
-            INSTALL_COMMAND $(MAKE) install
+            BUILD_COMMAND ${CMAKE_COMMAND} --build <BINARY_DIR>
+            INSTALL_COMMAND ${CMAKE_COMMAND} --install <BINARY_DIR>
             EXCLUDE_FROM_ALL TRUE
             )
     set(GTEST_STATIC_LIBRARY ${GTEST_INSTALL_PATH}/lib/libgtest.a)

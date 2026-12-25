@@ -9,6 +9,11 @@
 # -----------------------------------------------------------------------------------------------------------
 
 include(ExternalProject)
+if(CMAKE_GENERATOR MATCHES "Ninja")
+    set(ASCENDC_BUILD_TOOL "ninja")
+else()
+    set(ASCENDC_BUILD_TOOL "make")
+endif()
 if(DEFINED ENV{ATVC_PATH})
     set(ATVC_PATH  $ENV{ATVC_PATH})
 else()
@@ -182,7 +187,7 @@ function(add_simple_kernel_compile)
                       --dynamic-dir=${BINCMP_DYNAMIC_PATH}
                       --enable-binary=\"${ENABLE_BINARY_PACKAGE}\"
                       --json-file=${BINCMP_JSON_FILE}
-                      --build-tool=$(MAKE))
+                      --build-tool=${ASCENDC_BUILD_TOOL})
     add_dependencies(${BINCMP_OP_TYPE}_${BINCMP_COMPUTE_UNIT} cust_optiling)
   else()
     if (${ENABLE_BINARY_PACKAGE} AND NOT DEFINED HOST_NATIVE_TILING_LIB)
@@ -201,7 +206,7 @@ function(add_simple_kernel_compile)
                       --dynamic-dir=${BINCMP_DYNAMIC_PATH}
                       --enable-binary=\"${ENABLE_BINARY_PACKAGE}\"
                       --json-file=${BINCMP_JSON_FILE}
-                      --build-tool=$(MAKE))
+                      --build-tool=${ASCENDC_BUILD_TOOL})
   endif()
   add_dependencies(ascendc_bin_${BINCMP_COMPUTE_UNIT}_gen_ops_config ${BINCMP_OP_TYPE}_${BINCMP_COMPUTE_UNIT})
   add_dependencies(${BINCMP_OP_TYPE}_${BINCMP_COMPUTE_UNIT} ops_info_gen_${BINCMP_COMPUTE_UNIT})
